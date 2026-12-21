@@ -54,8 +54,8 @@ def parse_args(argv=None):
             "evidence-backed CSV snapshot. No CRM writes or client messages are sent."
         ),
         epilog=(
-            "Example:\\n  ai-sales-os client-success --clients samples/clients.csv "
-            "--out ./client-success-out --run-date 2026-12-21\\n\\n"
+            "Example: ai-sales-os client-success --clients samples/clients.csv "
+            "--out ./client-success-out --run-date 2026-12-21. "
             "Exit codes: 0 = success, 2 = input/usage error."
         ),
         formatter_class=argparse.RawDescriptionHelpFormatter,
