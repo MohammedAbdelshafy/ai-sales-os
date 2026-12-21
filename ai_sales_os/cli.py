@@ -10,6 +10,7 @@ from pathlib import Path
 
 from . import __version__
 from .actions import recommend
+from .client_success import (evaluate_client, read_clients_csv, write_client_success_reports)
 from .icp import load_config
 from .qualify import evaluate_row, read_opportunities, sha256_file
 from .report import (write_exceptions, write_next_actions, write_qualified,
@@ -45,6 +46,24 @@ def parse_args(argv=None):
                    help="run date YYYY-MM-DD (default: today); deadlines derive from this")
     q.add_argument("--run-id", default=None,
                    help="run id recorded in run_meta.json (default: random uuid)")
+    cs = sub.add_parser(
+        "client-success",
+        help="Score an evidenced client snapshot and prepare retention actions",
+        description=(
+            "Generate local client health, onboarding and renewal reports from an "
+            "evidence-backed CSV snapshot. No CRM writes or client messages are sent."
+        ),
+        epilog=(
+            "Example:\\n  ai-sales-os client-success --clients samples/clients.csv "
+            "--out ./client-success-out --run-date 2026-12-21\\n\\n"
+            "Exit codes: 0 = success, 2 = input/usage error."
+        ),
+        formatter_class=argparse.RawDescriptionHelpFormatter,
+    )
+    cs.add_argument("--clients", required=True, help="client health snapshot CSV")
+    cs.add_argument("--out", required=True, help="output directory")
+    cs.add_argument("--run-date", default=None,
+                    help="run date YYYY-MM-DD (default: today)")
     return p.parse_args(argv)
 
 
@@ -121,10 +140,52 @@ def cmd_qualify(args) -> int:
     return 0
 
 
+def cmd_client_success(args) -> int:
+    clients_path = Path(args.clients)
+    out_dir = Path(args.out)
+
+    if args.run_date:
+        try:
+            run_date = datetime.strptime(args.run_date, "%Y-%m-%d").date()
+        except ValueError:
+            print(f"error: --run-date must be YYYY-MM-DD, got {args.run_date!r}",
+                  file=sys.stderr)
+            return 2
+    else:
+        run_date = date.today()
+
+    try:
+        records = read_clients_csv(clients_path)
+    except (FileNotFoundError, ValueError, OSError) as exc:
+        print(f"error: cannot read clients: {exc}", file=sys.stderr)
+        return 2
+
+    evaluated = []
+    actions = []
+    for record in records:
+        health, recommended = evaluate_client(record, run_date)
+        evaluated.append(health)
+        actions.extend(recommended)
+
+    try:
+        write_client_success_reports(out_dir, evaluated, actions, run_date)
+    except OSError as exc:
+        print(f"error: cannot write reports to {out_dir}: {exc}", file=sys.stderr)
+        return 2
+
+    print(
+        f"reviewed {len(evaluated)} clients; generated {len(actions)} "
+        f"follow-up actions -> {out_dir}"
+    )
+    return 0
+
+
 def main(argv=None) -> int:
     args = parse_args(argv)
     if args.command == "qualify":
         return cmd_qualify(args)
+    if args.command == "client-success":
+        return cmd_client_success(args)
     return 2
 
 
