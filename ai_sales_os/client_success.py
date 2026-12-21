@@ -222,7 +222,7 @@ def evaluate_client(row: dict, run_date: date) -> tuple[dict, list[dict]]:
 
     actions.sort(key=lambda item: (
         {"P0": 0, "P1": 1, "P2": 2, "P3": 3}.get(item["priority"], 9),
-        item["due_date"], item["action"],
+        item["due_date"],
     ))
     primary_action = actions[0]["action"] if actions else "Continue the agreed client success cadence"
 
