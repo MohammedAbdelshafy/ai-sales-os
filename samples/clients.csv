@@ -1,0 +1,4 @@
+id,company,owner,onboarding_status,outcome_score,delivery_score,adoption_pct,sponsor_status,support_status,payment_status,last_checkin_date,renewal_date,evidence_note
+client-001,Example Dental Group,CSM A,complete,92,95,88,engaged,healthy,current,2026-12-17,2027-04-15,Weekly KPI review and support log snapshot 2026-12-21
+client-002,Example Logistics Co,CSM B,in_progress,35,50,40,quiet,critical,overdue,2026-12-01,2027-01-15,Support incident register and receivables ledger 2026-12-21
+client-003,Example Legal Practice,UNASSIGNED,unknown,,,,unknown,unknown,unknown,,,
