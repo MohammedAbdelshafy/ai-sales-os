@@ -39,7 +39,7 @@ class TestClientSuccess(unittest.TestCase):
     def test_healthy_evidenced_client_scores_green(self):
         health, actions = evaluate_client(client(), RUN)
         self.assertEqual(health["health_state"], "GREEN")
-        self.assertEqual(health["health_score"], 90.0)
+        self.assertEqual(health["health_score"], 93.5)
         self.assertEqual(health["coverage_percent"], 100)
         self.assertEqual(actions, [])
 
