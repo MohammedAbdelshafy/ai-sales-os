@@ -89,3 +89,39 @@ Covers: ICP pass/fail rules, deadline computation, exception detection
 ## License
 
 MIT — see [LICENSE](LICENSE).
+
+## Client success / retention review
+
+SalesOS can also evaluate a local, evidence-backed client snapshot and produce
+health and next-action reports. This is an offline review tool: it does not
+write to a CRM, email or message clients, or make renewal decisions.
+
+```bash
+python3 -m ai_sales_os client-success \
+  --clients samples/clients.csv \
+  --out ./client-success-out \
+  --run-date 2026-12-21
+```
+
+Required CSV columns:
+
+`id, company, owner, onboarding_status, outcome_score, delivery_score,
+adoption_pct, sponsor_status, support_status, payment_status,
+last_checkin_date, renewal_date, evidence_note`.
+
+- Scores are 0–100. Empty or invalid scores stay unknown.
+- `onboarding_status`: `not_started | in_progress | complete | unknown`.
+- `sponsor_status`: `engaged | quiet | changed | unknown`.
+- `support_status`: `healthy | elevated | critical | unknown`.
+- `payment_status`: `current | overdue | unknown`.
+- Dates use `YYYY-MM-DD`; blank dates stay unknown.
+- `evidence_note` must identify the dated source for the snapshot. Without it,
+  the client is `UNKNOWN` and the only generated task is to attach evidence.
+- A weighted health score is shown only when at least 70% of the weighted
+  indicators are evidenced. Overdue payment or critical support forces RED.
+- Outputs: `client_health.csv`, `client_actions.csv` and
+  `client_success.md`. Existing inputs are never modified.
+
+Health thresholds are operating defaults, not customer sentiment or renewal
+predictions. Calibrate them against accepted delivery and renewal history before
+using them for commercial decisions.
